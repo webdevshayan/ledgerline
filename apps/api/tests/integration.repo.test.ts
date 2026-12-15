@@ -186,9 +186,10 @@ describe.skipIf(!hasDatabase)('invoice lifecycle -> ledger (integration)', () =>
 
     const afterSend = await trialBalance(db);
     expect(afterSend.balanced).toBe(true);
-    // Send credits revenue +12000 and debits AR +12000.
+    // Send credits revenue +12000 (credit-normal) and debits AR +12000
+    // (debit-normal, so its credit-minus-debit net decreases by 12000).
     expect(netOf(afterSend, '4000')).toBe(netOf(preSend, '4000') + 12000);
-    expect(netOf(afterSend, '1100')).toBe(netOf(preSend, '1100') + 12000);
+    expect(netOf(afterSend, '1100')).toBe(netOf(preSend, '1100') - 12000);
 
     const voided = await voidInvoice(db, invoice.id);
     expect(voided.status).toBe('void');
@@ -196,7 +197,8 @@ describe.skipIf(!hasDatabase)('invoice lifecycle -> ledger (integration)', () =>
     const afterVoid = await trialBalance(db);
     expect(afterVoid.balanced).toBe(true);
     // The reversal entry fully reverses the send posting: every account net
-    // position returns to its pre-send value.
+    // position returns to its pre-send value (AR re-credited +12000, revenue
+    // re-debited -12000).
     expect(netOf(afterVoid, '4000')).toBe(netOf(preSend, '4000'));
     expect(netOf(afterVoid, '1100')).toBe(netOf(preSend, '1100'));
     expect(netOf(afterVoid, '2000')).toBe(netOf(preSend, '2000'));
