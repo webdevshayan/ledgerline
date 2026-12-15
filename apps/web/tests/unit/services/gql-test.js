@@ -9,9 +9,14 @@ module('Unit | Service | gql', function (hooks) {
     const service = this.owner.lookup('service:gql');
     // Demo mode resolves by operation name; a bogus operation surfaces the
     // resolver's error name, proving the extraction path end to end.
-    await assert.rejects(
-      service.resolveDemo('mutation BogusMutation { nope }', {}),
-      (error) => assert.strictEqual(error.code, 'DEMO_UNRESOLVED'),
+    // The demo store resolves synchronously, so the bogus operation throws
+    // (not rejects) — assert on the thrown error's stable code.
+    assert.throws(
+      () => service.resolveDemo('mutation BogusMutation { nope }', {}),
+      (error) => {
+        assert.strictEqual(error.code, 'DEMO_UNRESOLVED');
+        return true;
+      },
     );
   });
 
@@ -24,9 +29,12 @@ module('Unit | Service | gql', function (hooks) {
   test('demo store applies the invoice state machine', async function (assert) {
     const list = demoStore.resolve('InvoicesQuery', { status: 'draft' });
     const draft = list.invoices[0];
-    await assert.rejects(
-      demoStore.resolve('RecordPaymentMutation', { invoiceId: draft.id, amountCents: 100 }),
-      (error) => assert.strictEqual(error.code, 'INVALID_TRANSITION'),
+    assert.throws(
+      () => demoStore.resolve('RecordPaymentMutation', { invoiceId: draft.id, amountCents: 100 }),
+      (error) => {
+        assert.strictEqual(error.code, 'INVALID_TRANSITION');
+        return true;
+      },
     );
   });
 });

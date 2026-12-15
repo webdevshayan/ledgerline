@@ -174,21 +174,32 @@ describe.skipIf(!hasDatabase)('invoice lifecycle -> ledger (integration)', () =>
       dueDate: new Date('2026-04-17T09:00:00.000Z'),
       lines: [{ description: 'Audit prep', quantity: 1, unitPriceCents: 12000 }],
     });
+
+    const preSend = await trialBalance(db);
+    const netOf = (balance: Awaited<ReturnType<typeof trialBalance>>, code: string) => {
+      const row = balance.rows.find((r) => r.accountCode === code);
+      return (row?.creditCents ?? 0) - (row?.debitCents ?? 0);
+    };
+
     const sent = await sendInvoice(db, invoice.id);
     expect(sent.status).toBe('sent');
 
-    const beforeBalance = await trialBalance(db);
+    const afterSend = await trialBalance(db);
+    expect(afterSend.balanced).toBe(true);
+    // Send credits revenue +12000 and debits AR +12000.
+    expect(netOf(afterSend, '4000')).toBe(netOf(preSend, '4000') + 12000);
+    expect(netOf(afterSend, '1100')).toBe(netOf(preSend, '1100') + 12000);
+
     const voided = await voidInvoice(db, invoice.id);
     expect(voided.status).toBe('void');
 
-    const afterBalance = await trialBalance(db);
-    expect(afterBalance.balanced).toBe(true);
-    // Revenue net unchanged: +12000 credit on send, -12000 debit on void.
-    const revBefore = beforeBalance.rows.find((row) => row.accountCode === '4000');
-    const revAfter = afterBalance.rows.find((row) => row.accountCode === '4000');
-    const revNetBefore = (revBefore?.creditCents ?? 0) - (revBefore?.debitCents ?? 0);
-    const revNetAfter = (revAfter?.creditCents ?? 0) - (revAfter?.debitCents ?? 0);
-    expect(revNetAfter).toBe(revNetBefore);
+    const afterVoid = await trialBalance(db);
+    expect(afterVoid.balanced).toBe(true);
+    // The reversal entry fully reverses the send posting: every account net
+    // position returns to its pre-send value.
+    expect(netOf(afterVoid, '4000')).toBe(netOf(preSend, '4000'));
+    expect(netOf(afterVoid, '1100')).toBe(netOf(preSend, '1100'));
+    expect(netOf(afterVoid, '2000')).toBe(netOf(preSend, '2000'));
   });
 
   it('computes a revenue report from journal lines (not invoice status)', async () => {
