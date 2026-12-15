@@ -1,0 +1,35 @@
+{{page-title "New invoice"}}
+<header class="page-header"><h1>New invoice</h1></header>
+
+{{#if this.model.error}}
+  <div class="panel panel-error">{{this.model.error}}</div>
+{{else}}
+  <section class="panel form-panel">
+    <form {{on "submit" this.save}}>
+      <label>
+        Customer
+        <select {{on "change" this.updateCustomer}}>
+          <option value="">Select a customer…</option>
+          {{#each this.model.customers as |customer|}}
+            <option value={{customer.id}} selected={{eq this.customerId customer.id}}>{{customer.name}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label>
+        Description
+        <input type="text" value={{this.description}} {{on "input" this.updateDescription}} placeholder="Care platform subscription — Jan" />
+      </label>
+      <div class="form-row">
+        <label>Quantity <input type="number" min="1" value={{this.quantity}} {{on "input" this.updateQuantity}} /></label>
+        <label>Unit price ($) <input type="text" inputmode="decimal" value={{this.unitPriceDollars}} {{on "input" this.updateUnitPrice}} placeholder="4800.00" /></label>
+        <label>Tax ($) <input type="text" inputmode="decimal" value={{this.taxDollars}} {{on "input" this.updateTax}} /></label>
+        <label>Due date <input type="date" value={{this.dueDate}} {{on "input" this.updateDueDate}} /></label>
+      </div>
+      <div class="form-summary">
+        Line total {{format-currency this.lineTotal}} · Tax {{format-currency this.taxCents}} · <strong>Invoice total {{format-currency this.total}}</strong>
+      </div>
+      {{#if this.error}}<div class="panel-error">{{this.error}}</div>{{/if}}
+      <button type="submit" class="app-button primary" disabled={{not this.canSave}}>Create draft invoice</button>
+    </form>
+  </section>
+{{/if}}

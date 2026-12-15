@@ -1,0 +1,146 @@
+// Ledgerline Prisma schema — invoicing & double-entry ledger.
+//
+// Conventions:
+// - All money is integer cents (`*Cents: Int`). Never floats.
+// - Journal entries are immutable once posted; corrections are new entries.
+// - Invoice status transitions are enforced in code (see
+//   src/invoices/state-machine.ts); the DB stores the resulting state.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum LedgerDirection {
+  debit
+  credit
+}
+
+enum InvoiceStatus {
+  draft
+  sent
+  paid
+  void
+}
+
+enum UserRole {
+  owner
+  clerk
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(clerk)
+  createdAt    DateTime @default(now())
+
+  @@index([email])
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  createdAt DateTime  @default(now())
+  invoices  Invoice[]
+
+  @@index([name])
+}
+
+model Account {
+  id           String        @id @default(cuid())
+  code         String        @unique // e.g. "1000" Cash, "1100" Accounts Receivable
+  name         String
+  type         AccountType
+  normalBalance LedgerDirection // debit for ASSET/EXPENSE, credit for LIABILITY/EQUITY/REVENUE
+  createdAt    DateTime      @default(now())
+  journalLines JournalLine[]
+
+  @@index([type])
+}
+
+model JournalEntry {
+  id        String        @id @default(cuid())
+  date      DateTime
+  memo      String
+  source    String? // e.g. "invoice:INV-2026-0002:sent" for audit tracing
+  createdAt DateTime      @default(now())
+  lines     JournalLine[]
+  payment   Payment?
+
+  @@index([date])
+  @@index([source])
+}
+
+model JournalLine {
+  id        String         @id @default(cuid())
+  entry     JournalEntry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  entryId   String
+  account   Account        @relation(fields: [accountId], references: [id])
+  accountId String
+  amountCents Int
+  direction LedgerDirection
+
+  @@index([accountId])
+  @@index([entryId])
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  number        String        @unique // INV-2026-0001
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  customerId    String
+  status        InvoiceStatus @default(draft)
+  issueDate     DateTime
+  dueDate       DateTime
+  subtotalCents Int
+  taxCents      Int           @default(0)
+  totalCents    Int
+  pdfKey        String? // S3 object key once the async render completes
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  lines         InvoiceLine[]
+  payments      Payment[]
+
+  @@index([status])
+  @@index([customerId])
+  @@index([issueDate])
+}
+
+model InvoiceLine {
+  id            String  @id @default(cuid())
+  invoice       Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoiceId     String
+  description   String
+  quantity      Int
+  unitPriceCents Int
+  amountCents   Int
+
+  @@index([invoiceId])
+}
+
+model Payment {
+  id            String       @id @default(cuid())
+  invoice       Invoice      @relation(fields: [invoiceId], references: [id])
+  invoiceId     String
+  amountCents   Int
+  receivedAt    DateTime     @default(now())
+  journalEntry  JournalEntry? @relation(fields: [journalEntryId], references: [id])
+  journalEntryId String?     @unique
+
+  @@index([invoiceId])
+}

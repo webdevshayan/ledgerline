@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+apps/web/node_modules/
+
+# Builds
+dist/
+build/
+apps/api/dist/
+packages/trinity-ds/dist/
+apps/web/dist/
+apps/web/tmp/
+
+# Ember
+apps/web/.eslintcache
+apps/web/.node_modules*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs & caches
+npm-debug.log*
+*.log
+coverage/
+.nyc_output/
+.vitest-cache/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Prisma generated client (regenerated via `npx prisma generate`)
+node_modules/.prisma/
+apps/api/node_modules/.prisma/
+
+# Terraform / k8s local artifacts
+*.tfstate
+*.tfstate.backup
+.kube/

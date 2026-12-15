@@ -1,0 +1,176 @@
+/* Application chrome on top of the Trinity-style tokens (trinity-tokens.css
+   is concatenated by the build alongside this file). */
+
+body {
+  margin: 0;
+  font-family: var(--tl-font-family, system-ui, sans-serif);
+  color: var(--tl-color-ink-900);
+  background: var(--tl-color-surface-page);
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--tl-color-ink-900);
+  color: var(--tl-color-surface-raised);
+  display: flex;
+  flex-direction: column;
+  padding: var(--tl-space-4);
+  gap: var(--tl-space-4);
+}
+
+.app-brand {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.app-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-space-1);
+}
+
+.app-nav a {
+  color: var(--tl-color-surface-sunken);
+  text-decoration: none;
+  padding: var(--tl-space-2);
+  border-radius: var(--tl-radius-md);
+  font-weight: 500;
+}
+
+.app-nav a:hover { background: rgba(255, 255, 255, 0.08); }
+.app-nav a.active { background: var(--tl-color-primary-600); color: #ffffff; }
+
+.app-sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: var(--tl-space-1); }
+.app-signout {
+  background: transparent;
+  color: var(--tl-color-surface-sunken);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--tl-radius-md);
+  padding: var(--tl-space-1) var(--tl-space-2);
+  cursor: pointer;
+  text-align: left;
+}
+.app-user { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.demo-tag {
+  align-self: flex-start;
+  background: var(--tl-color-warn-soft);
+  color: var(--tl-color-warn-strong);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px var(--tl-space-2);
+  border-radius: var(--tl-radius-full);
+}
+
+.app-main {
+  flex: 1;
+  padding: var(--tl-space-6);
+  max-width: 1080px;
+}
+
+.page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tl-space-3);
+  margin-bottom: var(--tl-space-4);
+}
+.page-header h1 { margin: 0; font-size: 22px; }
+.page-header p { margin: 0; color: var(--tl-color-ink-500); }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--tl-space-3);
+  margin-bottom: var(--tl-space-4);
+}
+
+.panel {
+  background: var(--tl-color-surface-raised);
+  border: 1px solid var(--tl-color-surface-border);
+  border-radius: 12px;
+  padding: var(--tl-space-4);
+  margin-bottom: var(--tl-space-3);
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--tl-space-2); }
+.panel h2 { margin: 0 0 var(--tl-space-2); font-size: 15px; }
+.panel-error { color: var(--tl-color-danger-strong); background: var(--tl-color-danger-soft); padding: var(--tl-space-2) var(--tl-space-3); border-radius: var(--tl-radius-md); margin-bottom: var(--tl-space-2); }
+.panel-notice { color: var(--tl-color-success-strong); background: var(--tl-color-success-soft); padding: var(--tl-space-2) var(--tl-space-3); border-radius: var(--tl-radius-md); margin-bottom: var(--tl-space-2); }
+.muted { color: var(--tl-color-ink-500); }
+
+.tl-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tl-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tl-color-ink-500);
+  padding: var(--tl-space-2) var(--tl-space-3);
+  border-bottom: 1px solid var(--tl-color-surface-border);
+}
+.tl-table td { padding: var(--tl-space-2) var(--tl-space-3); border-bottom: 1px solid var(--tl-color-surface-border); }
+.tl-table th.num, .tl-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tl-table tr.totals td { font-weight: 600; background: var(--tl-color-surface-page); }
+.tl-table a { color: var(--tl-color-primary-600); text-decoration: none; }
+
+.filter-bar { display: flex; gap: var(--tl-space-1); margin-bottom: var(--tl-space-3); }
+.filter-chip {
+  background: transparent;
+  border: 1px solid var(--tl-color-surface-border);
+  border-radius: var(--tl-radius-full);
+  padding: 4px var(--tl-space-3);
+  cursor: pointer;
+  font-size: 13px;
+}
+.filter-chip.active { background: var(--tl-color-primary-600); border-color: var(--tl-color-primary-600); color: #ffffff; }
+
+.app-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-space-1);
+  border-radius: var(--tl-radius-md);
+  border: 1px solid var(--tl-color-surface-border);
+  background: var(--tl-color-surface-raised);
+  color: var(--tl-color-ink-700);
+  font-weight: 500;
+  font-size: 14px;
+  padding: var(--tl-space-2) var(--tl-space-4);
+  cursor: pointer;
+  text-decoration: none;
+}
+.app-button.primary { background: var(--tl-color-primary-600); border-color: var(--tl-color-primary-600); color: #ffffff; }
+.app-button.primary:hover { background: var(--tl-color-primary-700); }
+.app-button.danger { background: var(--tl-color-danger-base); border-color: var(--tl-color-danger-base); color: #ffffff; }
+.app-button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.app-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-space-2); margin-top: var(--tl-space-3); }
+.pay-row { display: inline-flex; gap: var(--tl-space-1); }
+.pay-row input { width: 120px; }
+
+.form-panel form { display: flex; flex-direction: column; gap: var(--tl-space-3); }
+.form-panel label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--tl-color-ink-700); }
+.form-panel input, .form-panel select {
+  font: inherit;
+  font-weight: 400;
+  padding: var(--tl-space-2);
+  border: 1px solid var(--tl-color-surface-border);
+  border-radius: var(--tl-radius-md);
+}
+.form-row { display: flex; flex-wrap: wrap; gap: var(--tl-space-3); }
+.form-row label { flex: 1; min-width: 140px; }
+.form-summary { font-size: 13px; color: var(--tl-color-ink-500); }
+
+.invoice-grid { display: grid; grid-template-columns: 1fr; gap: var(--tl-space-3); }
+.invoice-meta { display: grid; grid-template-columns: 140px 1fr; row-gap: var(--tl-space-1); margin: 0 0 var(--tl-space-3); }
+.invoice-meta dt { color: var(--tl-color-ink-500); font-size: 13px; }
+.invoice-meta dd { margin: 0; font-size: 14px; }
+.invoice-meta dd.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.login-panel { max-width: 420px; margin: 10vh auto; }

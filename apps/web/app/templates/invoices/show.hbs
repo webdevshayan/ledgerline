@@ -1,0 +1,66 @@
+{{page-title "Invoice"}}
+{{#if this.model.error}}
+  <div class="panel panel-error">{{this.model.error}}</div>
+{{else if this.model.invoice}}
+  <header class="page-header">
+    <h1>{{this.model.invoice.number}}</h1>
+    <tl-badge tone={{this.model.invoice.status}} label={{this.model.invoice.status}}></tl-badge>
+  </header>
+
+  <section class="invoice-grid">
+    <div class="panel">
+      <h2>Summary</h2>
+      <dl class="invoice-meta">
+        <dt>Customer</dt><dd>{{this.model.invoice.customer.name}} ({{this.model.invoice.customer.email}})</dd>
+        <dt>Issued</dt><dd>{{format-date this.model.invoice.issueDate}}</dd>
+        <dt>Due</dt><dd>{{format-date this.model.invoice.dueDate}}</dd>
+        <dt>Outstanding</dt><dd class="num">{{format-currency this.model.invoice.outstandingCents}}</dd>
+      </dl>
+      <div class="app-actions">
+        {{#if this.canSend}}<button type="button" class="app-button primary" disabled={{this.busy}} {{on "click" this.send}}>Send</button>{{/if}}
+        {{#if this.canVoid}}<button type="button" class="app-button danger" disabled={{this.busy}} {{on "click" this.void}}>Void</button>{{/if}}
+        {{#if this.canPay}}
+          <span class="pay-row">
+            <input type="text" inputmode="decimal" placeholder={{format-currency this.model.invoice.outstandingCents}} value={{this.paymentDollars}} {{on "input" this.updatePayment}} />
+            <button type="button" class="app-button primary" disabled={{this.busy}} {{on "click" this.recordPayment}}>Record payment</button>
+          </span>
+        {{/if}}
+        <button type="button" class="app-button" disabled={{this.busy}} {{on "click" this.requestPdf}}>Request PDF (SQS)</button>
+        {{#if this.pdfUrl}}<a class="app-button" href={{this.pdfUrl}} target="_blank" rel="noopener">Open PDF</a>{{/if}}
+      </div>
+      {{#if this.error}}<div class="panel-error">{{this.error}}</div>{{/if}}
+      {{#if this.notice}}<div class="panel-notice">{{this.notice}}</div>{{/if}}
+    </div>
+
+    <div class="panel">
+      <h2>Lines</h2>
+      <table class="tl-table">
+        <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr></thead>
+        <tbody>
+          {{#each this.model.invoice.lines as |line|}}
+            <tr><td>{{line.description}}</td><td class="num">{{line.quantity}}</td><td class="num">{{format-currency line.unitPriceCents}}</td><td class="num">{{format-currency line.amountCents}}</td></tr>
+          {{/each}}
+          <tr><td>Subtotal</td><td></td><td></td><td class="num">{{format-currency this.model.invoice.subtotalCents}}</td></tr>
+          <tr><td>Tax</td><td></td><td></td><td class="num">{{format-currency this.model.invoice.taxCents}}</td></tr>
+          <tr class="totals"><td><strong>Total</strong></td><td></td><td></td><td class="num"><strong>{{format-currency this.model.invoice.totalCents}}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>Payments</h2>
+      {{#if this.model.invoice.payments}}
+        <table class="tl-table">
+          <thead><tr><th>Received</th><th class="num">Amount</th></tr></thead>
+          <tbody>
+            {{#each this.model.invoice.payments as |payment|}}
+              <tr><td>{{format-date payment.receivedAt}}</td><td class="num">{{format-currency payment.amountCents}}</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      {{else}}
+        <p class="muted">No payments recorded yet.</p>
+      {{/if}}
+    </div>
+  </section>
+{{/if}}

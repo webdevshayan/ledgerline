@@ -1,0 +1,23 @@
+{{page-title "Ledgerline"}}
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <div class="app-brand">Ledgerline</div>
+    <nav class="app-nav">
+      <LinkTo @route="dashboard">Dashboard</LinkTo>
+      <LinkTo @route="invoices">Invoices</LinkTo>
+      <LinkTo @route="customers">Customers</LinkTo>
+    </nav>
+    <div class="app-sidebar-footer">
+      {{#if this.session.demoMode}}
+        <span class="demo-tag">demo data</span>
+      {{/if}}
+      {{#if this.session.userEmail}}
+        <button type="button" class="app-signout" {{on "click" this.session.logout}}>Sign out</button>
+        <span class="app-user">{{this.session.userEmail}}</span>
+      {{/if}}
+    </div>
+  </aside>
+  <main class="app-main">
+    {{outlet}}
+  </main>
+</div>

@@ -1,0 +1,27 @@
+{
+  "name": "ledgerline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Invoicing & accounting SaaS with a double-entry ledger, async invoice-PDF rendering, and a Trinity-style design system (ZipBooks-inspired portfolio project).",
+  "license": "MIT",
+  "author": "Shayan <github.com/webdevshayan>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webdevshayan/ledgerline"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/api",
+    "packages/trinity-ds"
+  ],
+  "scripts": {
+    "test": "npm run test --workspace @ledgerline/api && npm run test --workspace @ledgerline/trinity-ds",
+    "test:api": "npm run test --workspace @ledgerline/api",
+    "test:ds": "npm run test --workspace @ledgerline/trinity-ds",
+    "build": "npm run build --workspace @ledgerline/api && npm run build --workspace @ledgerline/trinity-ds",
+    "build:ds": "npm run build --workspace @ledgerline/trinity-ds",
+    "sync:ds": "bash scripts/sync-ds.sh"
+  }
+}

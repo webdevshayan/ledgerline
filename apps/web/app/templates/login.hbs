@@ -1,0 +1,14 @@
+{{page-title "Sign in"}}
+<section class="login-panel panel">
+  <h1>Sign in to Ledgerline</h1>
+  <p class="muted">Demo deployment: press <strong>Use demo data</strong> — the static build has no API backend. Running locally with apps/api up, sign in with a seeded user instead.</p>
+  <form {{on "submit" this.submit}}>
+    <label>Email <input type="email" value={{this.email}} {{on "input" this.updateEmail}} autocomplete="username" /></label>
+    <label>Password <input type="password" value={{this.password}} {{on "input" this.updatePassword}} autocomplete="current-password" /></label>
+    {{#if this.error}}<div class="panel-error">{{this.error}}</div>{{/if}}
+    <div class="app-actions">
+      <button type="submit" class="app-button primary" disabled={{this.busy}}>Sign in</button>
+      <button type="button" class="app-button" {{on "click" this.useDemo}}>Use demo data</button>
+    </div>
+  </form>
+</section>

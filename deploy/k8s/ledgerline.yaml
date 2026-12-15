@@ -1,0 +1,140 @@
+# Ledgerline — Kubernetes manifests (Rancher-compatible plain YAML)
+# Apply with: kubectl apply -f ledgerline.yaml
+# Secrets are referenced (not embedded): create `ledgerline-api-secrets`
+# first (DATABASE_URL, JWT_SECRET, S3_BUCKET, QUEUE_URL).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ledgerline
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledgerline-api
+  namespace: ledgerline
+  labels: { app: ledgerline-api }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: ledgerline-api }
+  template:
+    metadata:
+      labels: { app: ledgerline-api }
+    spec:
+      containers:
+        - name: api
+          image: 000000000000.dkr.ecr.us-east-1.amazonaws.com/ledgerline-api:latest  # pin to the pushed SHA
+          ports: [{ containerPort: 4000 }]
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: QUEUE_ENABLED
+              value: "true"
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: ledgerline-api-secrets, key: database_url } }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: ledgerline-api-secrets, key: jwt_secret } }
+            - name: S3_BUCKET
+              valueFrom: { secretKeyRef: { name: ledgerline-api-secrets, key: s3_bucket } }
+            - name: QUEUE_URL
+              valueFrom: { secretKeyRef: { name: ledgerline-api-secrets, key: queue_url } }
+            - name: QUEUE_CONCURRENCY
+              value: "4"
+          resources:
+            requests: { cpu: 250m, memory: 384Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledgerline-api
+  namespace: ledgerline
+spec:
+  selector: { app: ledgerline-api }
+  ports:
+    - port: 80
+      targetPort: 4000
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledgerline-web
+  namespace: ledgerline
+  labels: { app: ledgerline-web }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: ledgerline-web }
+  template:
+    metadata:
+      labels: { app: ledgerline-web }
+    spec:
+      containers:
+        - name: web
+          image: 000000000000.dkr.ecr.us-east-1.amazonaws.com/ledgerline-web:latest  # pin to the pushed SHA
+          ports: [{ containerPort: 80 }]
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 128Mi }
+          readinessProbe:
+            httpGet: { path: /ledgerline/, port: 80 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledgerline-web
+  namespace: ledgerline
+spec:
+  selector: { app: ledgerline-web }
+  ports:
+    - port: 80
+      targetPort: 80
+      name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ledgerline
+  namespace: ledgerline
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 8m
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend: { service: { name: ledgerline-api, port: { number: 80 } } }
+          - path: /graphql
+            pathType: Prefix
+            backend: { service: { name: ledgerline-api, port: { number: 80 } } }
+          - path: /ledgerline
+            pathType: Prefix
+            backend: { service: { name: ledgerline-web, port: { number: 80 } } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ledgerline-api
+  namespace: ledgerline
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: ledgerline-api }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }

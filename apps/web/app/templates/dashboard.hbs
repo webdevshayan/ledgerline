@@ -1,0 +1,58 @@
+{{page-title "Dashboard"}}
+<header class="page-header">
+  <h1>Dashboard</h1>
+  <p>Money movement for the current month — revenue, tax payable, and ledger health.</p>
+</header>
+
+{{#if this.model.error}}
+  <div class="panel panel-error">{{this.model.error}}</div>
+{{else}}
+  <section class="stat-grid">
+    <tl-stat-card label="Revenue MTD" value={{format-currency this.model.revenue.revenueCents}}></tl-stat-card>
+    <tl-stat-card label="Tax payable" value={{format-currency this.model.revenue.taxPayableCents}}></tl-stat-card>
+    <tl-stat-card label="Invoices this month" value={{this.model.revenue.invoiceCount}}></tl-stat-card>
+    <tl-stat-card label="Paid invoices" value={{this.model.revenue.paidInvoiceCount}}></tl-stat-card>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Trial balance</h2>
+      <tl-badge tone={{if this.model.trialBalance.balanced "success" "danger"}} label={{if this.model.trialBalance.balanced "balanced" "unbalanced"}}></tl-badge>
+    </div>
+    <table class="tl-table">
+      <thead><tr><th>Account</th><th>Code</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+      <tbody>
+        {{#each this.model.trialBalance.rows as |row|}}
+          <tr>
+            <td>{{row.accountName}}</td><td>{{row.accountCode}}</td>
+            <td class="num">{{format-currency row.debitCents}}</td>
+            <td class="num">{{format-currency row.creditCents}}</td>
+          </tr>
+        {{/each}}
+        <tr class="totals"><td>Totals</td><td></td>
+          <td class="num">{{format-currency this.model.trialBalance.debitTotalCents}}</td>
+          <td class="num">{{format-currency this.model.trialBalance.creditTotalCents}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Recent invoices</h2><LinkTo @route="invoices">All invoices</LinkTo></div>
+    <table class="tl-table">
+      <thead><tr><th>Number</th><th>Customer</th><th>Due</th><th class="num">Total</th><th class="num">Outstanding</th><th>Status</th></tr></thead>
+      <tbody>
+        {{#each this.model.invoices as |invoice|}}
+          <tr>
+            <td><LinkTo @route="invoices.show" @model={{invoice.id}}>{{invoice.number}}</LinkTo></td>
+            <td>{{invoice.customer.name}}</td>
+            <td>{{format-date invoice.dueDate}}</td>
+            <td class="num">{{format-currency invoice.totalCents}}</td>
+            <td class="num">{{format-currency invoice.outstandingCents}}</td>
+            <td><tl-badge tone={{invoice.status}} label={{invoice.status}}></tl-badge></td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </section>
+{{/if}}

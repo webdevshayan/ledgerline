@@ -1,0 +1,28 @@
+{{page-title "Customers"}}
+<header class="page-header"><h1>Customers</h1></header>
+
+{{#if this.model.error}}
+  <div class="panel panel-error">{{this.model.error}}</div>
+{{else}}
+  <section class="panel form-panel">
+    <form {{on "submit" this.save}}>
+      <div class="form-row">
+        <label>Name <input type="text" value={{this.name}} {{on "input" this.updateName}} placeholder="Northwind Clinics" /></label>
+        <label>Email <input type="email" value={{this.email}} {{on "input" this.updateEmail}} placeholder="ap@northwind.example" /></label>
+        <button type="submit" class="app-button primary" disabled={{not this.canSave}}>Add customer</button>
+      </div>
+      {{#if this.error}}<div class="panel-error">{{this.error}}</div>{{/if}}
+    </form>
+  </section>
+
+  <section class="panel">
+    <table class="tl-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Since</th><th class="num">Invoices</th></tr></thead>
+      <tbody>
+        {{#each this.model.customers as |customer|}}
+          <tr><td>{{customer.name}}</td><td>{{customer.email}}</td><td>{{format-date customer.createdAt}}</td><td class="num">{{customer.invoices.length}}</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </section>
+{{/if}}

@@ -1,0 +1,65 @@
+# Ledgerline local stack: Postgres + LocalStack (S3/SQS) + API + Ember web.
+#   docker compose up --build
+# API GraphQL:   http://localhost:4000/graphql
+# API health:    http://localhost:4000/healthz
+# Dashboard:     http://localhost:4200/ledgerline/
+name: ledgerline
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ledgerline
+      POSTGRES_PASSWORD: ledgerline
+      POSTGRES_DB: ledgerline
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledgerline"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  localstack:
+    image: localstack/localstack:3.8
+    environment:
+      SERVICES: s3,sqs
+    ports:
+      - "4566:4566"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:4566/_health | grep -q availableServices"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    environment:
+      DATABASE_URL: postgres://ledgerline:ledgerline@postgres:5432/ledgerline
+      JWT_SECRET: local-stack-jwt-secret-rotate-in-real-deployments
+      QUEUE_ENABLED: "true"
+      QUEUE_URL: http://localstack:4566/000000000000/invoice-pdf
+      S3_BUCKET: ledgerline-invoices
+      AWS_ENDPOINT_URL_S3: http://localstack:4566
+      AWS_ENDPOINT_URL_SQS: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    ports:
+      - "4200:80"
+    depends_on:
+      - api

@@ -1,0 +1,19 @@
+# Ledgerline web — Ember production build served by nginx (rootURL /ledgerline/).
+# Build: docker build -f docker/Dockerfile.web -t ledgerline-web .
+
+FROM node:20-alpine AS build
+
+WORKDIR /app/web
+COPY apps/web/package.json apps/web/package-lock.json* ./
+RUN npm install --no-audit --no-fund
+
+COPY apps/web ./
+COPY packages/trinity-ds/dist ./packages/trinity-ds/dist
+RUN npx ember build --environment=production
+
+FROM nginx:1.27-alpine AS runtime
+
+COPY docker/nginx-web.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/web/dist /usr/share/nginx/html/ledgerline
+
+EXPOSE 80
